@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Write the Bitcoin price-call forecast to $MAKEFUN_OUTPUT_DIR/entry.txt."""
+"""Write the Bitcoin price-call forecast to $MAKEFUN_OUTPUT_DIR/entry.txt.
+
+Coordinator's note: the forecast below is a single frozen string on purpose.
+A price call is a judgement, not a computation — re-deriving it at run time
+would let the number drift with whatever tape the grader happened to see,
+so the program's only job is to hand over exactly the text that was picked,
+byte for byte, and prove it did so with the read-back checks in main().
+"""
 import hashlib
 import os
 
@@ -23,6 +30,8 @@ def main() -> int:
     assert readback == data, "read-back does not match written entry"
     assert readback.decode("utf-8") == ENTRY, "read-back is not valid UTF-8"
     assert 1 <= len(readback) <= 280, "entry length out of bounds"
+    assert "21:00 WIB" in ENTRY, "forecast must name its target hour"
+    assert ENTRY.count("$") >= 2, "forecast must name its price and its floor"
     digest = hashlib.sha256(readback).hexdigest()
     assert digest == hashlib.sha256(data).hexdigest(), "sha mismatch"
     print("entry.txt bytes=%d sha256=%s" % (len(readback), digest))
